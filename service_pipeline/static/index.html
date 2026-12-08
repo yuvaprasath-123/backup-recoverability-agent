@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>Backup Recoverability Agent</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17253b;
+      --muted: #66758b;
+      --line: #e3eaf2;
+      --blue: #2367d1;
+      --blue-dark: #174fa9;
+      --surface: #ffffff;
+      --canvas: #f4f7fb;
+      --shadow: 0 18px 50px rgba(31, 54, 84, .09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(35, 103, 209, .08), transparent 36rem),
+        var(--canvas);
+      color: var(--ink);
+      font: 15px/1.55 "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+    }
+
+    .page {
+      width: min(100% - 32px, 980px);
+      margin: 0 auto;
+      padding: 28px 0 32px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      color: white;
+      background: linear-gradient(145deg, #2e7ce7, #1657b7);
+      font-weight: 750;
+      letter-spacing: -.06em;
+      box-shadow: 0 6px 16px rgba(35, 103, 209, .2);
+    }
+
+    .brand-name { font-size: 15px; font-weight: 720; letter-spacing: -.01em; }
+    .brand-sub { color: var(--muted); font-size: 12px; }
+
+    .local-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #d7e7e3;
+      border-radius: 999px;
+      padding: 7px 11px;
+      color: #286b5b;
+      background: #f2faf7;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #23a27f; }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .card-head { padding: 25px 28px 21px; border-bottom: 1px solid var(--line); }
+    .eyebrow { margin: 0 0 5px; color: var(--blue); font-size: 11px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(22px, 4vw, 29px); line-height: 1.2; letter-spacing: -.035em; }
+    .intro { max-width: 690px; margin: 9px 0 0; color: var(--muted); }
+
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 17px;
+      height: min(56vh, 510px);
+      min-height: 340px;
+      overflow-y: auto;
+      padding: 24px 28px;
+      scroll-behavior: smooth;
+    }
+
+    .message { display: flex; align-items: flex-start; gap: 10px; max-width: 88%; }
+    .message.user { align-self: flex-end; flex-direction: row-reverse; }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      flex: 0 0 30px;
+      height: 30px;
+      border-radius: 10px;
+      color: #2461b8;
+      background: #edf4ff;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .user .avatar { color: #53657c; background: #eff2f6; }
+
+    .bubble {
+      min-width: 70px;
+      border: 1px solid var(--line);
+      border-radius: 4px 15px 15px 15px;
+      padding: 11px 14px;
+      background: #fff;
+      overflow-wrap: anywhere;
+    }
+
+    .user .bubble { border-color: #dbe8fb; border-radius: 15px 4px 15px 15px; background: #f1f6ff; }
+    .bubble p { margin: 0; }
+    .bubble a { color: var(--blue-dark); font-weight: 650; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .bubble a:hover { color: #0e3d88; }
+    .welcome { color: #42536a; }
+    .typing { color: var(--muted); font-style: italic; }
+
+    .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 28px 17px; }
+
+    .chip {
+      border: 1px solid #d9e4f1;
+      border-radius: 999px;
+      padding: 7px 11px;
+      color: #39526f;
+      background: #fbfdff;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+
+    .chip:hover { border-color: #a9c4e8; background: #f1f6ff; color: #174fa9; }
+
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      padding: 18px 28px 22px;
+      border-top: 1px solid var(--line);
+      background: #fcfdff;
+    }
+
+    textarea {
+      flex: 1;
+      min-height: 48px;
+      max-height: 140px;
+      resize: vertical;
+      border: 1px solid #d5dfeb;
+      border-radius: 13px;
+      outline: none;
+      padding: 12px 14px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+
+    textarea:focus { border-color: #80a9e2; box-shadow: 0 0 0 3px rgba(35, 103, 209, .12); }
+    textarea::placeholder { color: #8c99aa; }
+
+    .send {
+      min-width: 104px;
+      height: 48px;
+      border: 0;
+      border-radius: 13px;
+      padding: 0 17px;
+      color: white;
+      background: var(--blue);
+      font: inherit;
+      font-weight: 680;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+
+    .send:hover:not(:disabled) { background: var(--blue-dark); transform: translateY(-1px); }
+    .send:disabled { opacity: .55; cursor: wait; }
+    .footnote { margin: 11px 28px 0; color: #7b899b; font-size: 11px; }
+    .footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 0 4px; color: #7b899b; font-size: 11px; }
+
+    @media (max-width: 620px) {
+      .page { width: min(100% - 18px, 980px); padding-top: 14px; }
+      .topbar { margin: 0 4px 14px; }
+      .card { border-radius: 17px; }
+      .card-head { padding: 21px 18px 17px; }
+      .messages { height: 54vh; min-height: 300px; padding: 19px 15px; }
+      .message { max-width: 96%; }
+      .examples { margin: 0 15px 14px; }
+      .composer { gap: 8px; padding: 14px 15px 17px; }
+      .send { min-width: 76px; padding: 0 12px; }
+      .footnote { margin: 9px 15px 0; }
+      .footer { padding: 0 3px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">BR</div>
+        <div>
+          <div class="brand-name">Backup Recoverability Agent</div>
+          <div class="brand-sub">Oracle IAT · recovery guidance</div>
+        </div>
+      </div>
+      <div class="local-pill"><span class="dot"></span> Local demo</div>
+    </header>
+
+    <section class="card" aria-labelledby="page-title">
+      <div class="card-head">
+        <p class="eyebrow">Backup support</p>
+        <h1 id="page-title">What would you like to check?</h1>
+        <p class="intro">Ask about a backup ID or recovery guidance. The agent checks Oracle for backup status and searches its reviewed knowledge sources for guidance.</p>
+      </div>
+
+      <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions">
+        <div class="message assistant">
+          <div class="avatar" aria-hidden="true">AI</div>
+          <div class="bubble welcome"><p>Hi. Ask whether a backup is recoverable, or ask a question about recovery guidance. I’ll cite the Oracle status record or the supporting source document.</p></div>
+        </div>
+      </div>
+
+      <div class="examples" aria-label="Example questions">
+        <button class="chip" type="button" data-question="Can backup BKP_106 be recovered?">Check BKP_106</button>
+        <button class="chip" type="button" data-question="What happens if a required transaction log is missing?">Missing transaction logs</button>
+        <button class="chip" type="button" data-question="How should encryption key access be checked safely?">Encryption key guidance</button>
+      </div>
+
+      <form id="chat-form" class="composer">
+        <textarea id="question" rows="1" maxlength="2000" required aria-label="Your question" placeholder="Ask about a backup or recovery guidance…"></textarea>
+        <button id="send" class="send" type="submit">Ask agent</button>
+      </form>
+      <p class="footnote">The agent can answer from its configured Oracle records and reviewed training documents. It may say when the sources don’t contain the answer.</p>
+    </section>
+    <footer class="footer"><span>Backup Recoverability Agent</span><span>Keep credentials and recovery keys out of questions.</span></footer>
+  </main>
+
+  <script>
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("question");
+    const send = document.getElementById("send");
+    const messages = document.getElementById("messages");
+
+    const sourceDocs = [
+      { id: "DEMO-BACKUP-POLICY-001", file: "dummy_backup_recovery_policy.pdf", url: "/documents/backup-policy", label: "Backup Recovery Policy (PDF)" },
+      { id: "DEMO-DB-COMPAT-001", file: "dummy_database_version_compatibility_guide.pdf", url: "/documents/version-guide", label: "Database Version Compatibility Guide (PDF)" },
+      { id: "DEMO-KEY-ACCESS-001", file: "dummy_encryption_wallet_key_recovery_procedure.pdf", url: "/documents/key-access", label: "Encryption Wallet and Key Access Procedure (PDF)" },
+      { id: "DEMO-LOG-RULES-001", file: "dummy_redo_transaction_log_requirements.pdf", url: "/documents/transaction-logs", label: "Redo and Transaction Log Requirements (PDF)" }
+    ];
+
+    function addText(parent, value) {
+      parent.appendChild(document.createTextNode(value));
+    }
+
+    function addLink(parent, label, href) {
+      const link = document.createElement("a");
+      link.href = href;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = label;
+      parent.appendChild(link);
+    }
+
+    function renderAnswer(parent, rawAnswer) {
+      const osc8 = /\u001b\]8;;[^\u001b]*\u001b\\([\s\S]*?)\u001b\]8;;\u001b\\/g;
+      const clean = String(rawAnswer).replace(osc8, "$1").replace(/\u001b/g, "");
+      const lines = clean.split(/\r?\n/);
+
+      lines.forEach((line, index) => {
+        if (line.startsWith("Policy PDF:")) {
+          addText(parent, "Policy PDF: ");
+          addLink(parent, "Backup Recovery Policy (PDF)", "/documents/backup-policy");
+        } else if (line.startsWith("Source:")) {
+          const doc = sourceDocs.find(item => line.includes(item.id) || line.includes(item.file));
+          if (doc) {
+            const citation = line.replace(/,\s*data[\\/].*\.pdf\s*$/i, "");
+            addText(parent, citation + " · ");
+            addLink(parent, doc.label, doc.url);
+          } else {
+            addText(parent, line);
+          }
+        } else {
+          addText(parent, line);
+        }
+        if (index < lines.length - 1) parent.appendChild(document.createElement("br"));
+      });
+    }
+
+    function addMessage(role, content, isLoading = false) {
+      const row = document.createElement("div");
+      row.className = "message " + role;
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.textContent = role === "user" ? "YOU" : "AI";
+      const bubble = document.createElement("div");
+      bubble.className = "bubble" + (isLoading ? " typing" : "");
+      if (isLoading) {
+        const p = document.createElement("p");
+        p.textContent = content;
+        bubble.appendChild(p);
+      } else {
+        renderAnswer(bubble, content);
+      }
+      row.append(avatar, bubble);
+      messages.appendChild(row);
+      messages.scrollTop = messages.scrollHeight;
+      return row;
+    }
+
+    async function ask(question) {
+      const cleanQuestion = question.trim();
+      if (!cleanQuestion || send.disabled) return;
+
+      addMessage("user", cleanQuestion);
+      input.value = "";
+      send.disabled = true;
+      send.textContent = "Working…";
+      const loading = addMessage("assistant", "Checking the configured sources…", true);
+
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: cleanQuestion })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.detail || "The agent could not complete this request.");
+        }
+        loading.remove();
+        addMessage("assistant", data.answer || "The agent returned an empty answer.");
+      } catch (error) {
+        loading.remove();
+        addMessage("assistant", "I couldn’t reach the agent. " + error.message);
+      } finally {
+        send.disabled = false;
+        send.textContent = "Ask agent";
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      ask(input.value);
+    });
+
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    document.querySelectorAll("[data-question]").forEach(button => {
+      button.addEventListener("click", () => ask(button.dataset.question));
+    });
+  </script>
+</body>
+</html>

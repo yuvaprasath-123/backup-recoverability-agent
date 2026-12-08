@@ -1,0 +1,32 @@
+{
+  "BKP_105": {
+    "backup_file_available": true,
+    "transaction_logs_available": false,
+    "encryption_key_available": true,
+    "database_version_compatible": true
+  },
+  "BKP_106": {
+    "backup_file_available": true,
+    "transaction_logs_available": true,
+    "encryption_key_available": true,
+    "database_version_compatible": true
+  },
+  "BKP_107": {
+    "backup_file_available": false,
+    "transaction_logs_available": true,
+    "encryption_key_available": true,
+    "database_version_compatible": true
+  },
+  "BKP_108": {
+    "backup_file_available": true,
+    "transaction_logs_available": true,
+    "encryption_key_available": false,
+    "database_version_compatible": true
+  },
+  "BKP_109": {
+    "backup_file_available": true,
+    "transaction_logs_available": true,
+    "encryption_key_available": true,
+    "database_version_compatible": false
+  }
+}

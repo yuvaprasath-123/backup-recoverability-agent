@@ -1,0 +1,9 @@
+iat-agent-sdk==2.6.3
+iat-common-sdk==1.7.3
+iat-rag-ingestion-sdk==3.0.6
+iat-rag-retrieval-sdk==1.1.22
+iat-service-sdk==1.1.26
+oracledb==3.4.2
+python-dotenv==1.2.4
+pydantic==2.13.4
+PyYAML==6.0.3

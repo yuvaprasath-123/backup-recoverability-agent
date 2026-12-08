@@ -1,0 +1,15 @@
+{
+  "document_id": "DEMO-BACKUP-POLICY-001",
+  "original_filename": "dummy_backup_recovery_policy.pdf",
+  "source_reference": "data/knowledge_base/source_pdfs/dummy_backup_recovery_policy.pdf",
+  "pages": [
+    {
+      "original_page": 1,
+      "text": "Backup Recovery Readiness Policy\n\nSimple sample rules for deciding whether a backup is ready for recovery.\n\n1. What this policy is for\nA backup job can say SUCCESS, but that does not prove the backup can be recovered. This policy checks four things that may be needed for recovery.\n\n2. The four required checks\nBackup files: All required files are present, readable, and pass the approved check.\nTransaction logs: All logs needed for the requested recovery point are present and checked.\nEncryption key or wallet: The right key or wallet is available to the approved recovery user.\nDatabase version: The approved compatibility guide allows the source and target versions.\n\n3. Decision rule\nReturn RECOVERABLE only when all four checks pass. If any check fails or is unknown, return NOT RECOVERABLE for this assessment and explain what failed or what evidence is missing.\n\nNOT RECOVERABLE means the backup is not cleared as ready under this sample policy. It does not prove that recovery is impossible."
+    },
+    {
+      "original_page": 2,
+      "text": "4. How the agent checks a backup\nRead the backup ID from the user's question. Use tools to get current facts for that backup. Compare those facts with the rules in this policy and its reference guides. Apply the decision rule without guessing. Give the result, the reason, and the sources of the evidence.\n\n5. Example\nBKP-DEMO-01 has its backup files, key access, and version check marked PASS. The log tool reports that one needed log is missing. The result is NOT RECOVERABLE for this assessment because log coverage is incomplete.\n\nExample response\nNOT RECOVERABLE - A required transaction log is missing for the requested recovery point. The other three checks passed. Evidence: approved log inventory, checked at [sample time].\n\n6. Keep rules and current facts separate\nThis policy and its guides explain the rules. Tools must check the current status of a particular backup. Do not treat a policy statement as proof that a file, log, or key is available now.\n\nThe policy is reference knowledge for retrieval. Backup-specific facts are runtime evidence for the agent's decision."
+    }
+  ]
+}

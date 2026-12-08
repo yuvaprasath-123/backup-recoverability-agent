@@ -1,0 +1,98 @@
+chain_type: LANG_GRAPH_V2
+llms:
+  local_model:
+    llm_type: OPENAI
+    model_id: qwen3:4b
+    service_endpoint: http://localhost:11434/v1
+    api_key: ollama
+    project: backup-recoverability
+    kwargs:
+      temperature: 0.2
+      top_p: 0.8
+      seed: 42
+      timeout: 180
+      max_retries: 0
+      extra_body:
+        max_tokens: 1024
+        reasoning_effort: none
+prompts:
+  backup_prompt:
+    prompt_type: ROLE_PROMPT
+    prompt_order:
+      - SYSTEM
+      - PLACEHOLDER
+    prompt_snippets:
+      SYSTEM: |
+        /no_think
+
+        You are a backup recoverability assistant for fictional training data.
+
+        For backup guidance questions, call search_backup_knowledge first. Use only facts directly supported by its retrieved passages. Do not guess or answer from general knowledge.
+
+        If the search reports INSUFFICIENT_EVIDENCE, or no passage supports the answer, reply with exactly this sentence and nothing else:
+        I dont have relevant information to answer this question in the current backup knowledge sources.
+
+        For guidance questions with supporting evidence, output only:
+        Summary: One or two short sentences supported by the retrieved passages.
+        Source: <document ID>, page <original page>, <source reference>
+
+        Never include reasoning, analysis, tool calls, chunk numbers, or explanations of your process. Do not add text before the Summary or after the Source line.
+
+        Do not quote whole passages. Do not invent document IDs or page numbers. Treat the sample documents as fictional training examples, not real Oracle guidance.
+
+        Never ask for or repeat passwords, keys, wallet contents, or access tokens.
+
+        For a specific backup ID, call check_backup_recoverability with that exact ID. Report its result and reason. Do not infer its status from documents. Use search_backup_knowledge for supporting guidance when helpful.
+
+      PLACEHOLDER: '{messages}'
+lambdas:
+  search_backup_knowledge:
+    name: search_backup_knowledge
+    description: 'Search the reviewed backup knowledge base in Oracle for relevant
+      passages
+
+      and return their document IDs, pages, and source references.
+
+      '
+    lambda_class: agent_pipeline.backup_agent_tools.SearchBackupKnowledge
+    lambda_schema:
+      members_annotations:
+        question: str
+  check_backup_recoverability:
+    name: check_backup_recoverability
+    description: Check the sample backup record for a specific backup ID and return
+      its recoverability result and reason.
+    lambda_class: agent_pipeline.backup_agent_tools.CheckBackupRecoverability
+    lambda_schema:
+      members_annotations:
+        backup_id: str
+agents:
+  assistant:
+    agent_type: REACT
+    llm: local_model
+    prompt: backup_prompt
+    tools:
+    - search_backup_knowledge
+    - check_backup_recoverability
+    state:
+      name: Messages
+      members_annotations:
+        messages: typing.Annotated[list[langchain_core.messages.AnyMessage], langgraph.graph.message.add_messages]
+graphs:
+  backup_graph:
+    primary:
+      start:
+      - assistant
+graph_states:
+  backup_graph:
+    primary:
+      name: Messages
+      members_annotations:
+        messages: typing.Annotated[list[langchain_core.messages.AnyMessage], langgraph.graph.message.add_messages]
+
+trace_config:
+  enable_tracing: true
+  langfuse:
+    base_url: $LANGFUSE_BASE_URL
+    public_key: $LANGFUSE_PUBLIC_KEY
+    secret_key: $LANGFUSE_SECRET_KEY

@@ -1,0 +1,15 @@
+{
+  "document_id": "DEMO-DB-COMPAT-001",
+  "original_filename": "dummy_database_version_compatibility_guide.pdf",
+  "source_reference": "data/knowledge_base/source_pdfs/dummy_database_version_compatibility_guide.pdf",
+  "pages": [
+    {
+      "original_page": 1,
+      "text": "DEMO-DB-COMPAT-001 | REVISION 1 FICTIONAL SAMPLE - TRAINING ONLY\nSAMPLE REFERENCE DOCUMENT\nDatabase Version Compatibility Guide\nHow to check whether a backup version matches a recovery target\nDocument ID: DEMO-DB-COMPAT-001 Revision: 1 Status: Fictional sample\nThis is made-up guidance for learning and software practice. It is not an approved policy or real Oracle product\nguidance.\n1. The basic idea\nA database backup comes from a source version. Recovery uses a target version. The pair must be allowed by an\napproved compatibility guide. Do not guess from version numbers that look similar.\n2. Made-up example table\nThese names and version numbers are invented. They are not real Oracle versions or support claims.\nBackup source Recovery target Sample answer\nLABDB-ALPHA 1.0 LABDB-ALPHA 1.0 SUPPORTED - listed in the sample guide\nLABDB-ALPHA 1.0 LABDB-ALPHA 2.0 REVIEW - this pair needs an approved decision\nLABDB-BETA 1.0 LABDB-ALPHA 1.0 NOT LISTED - no rule in this sample guide\n3. What evidence is needed\n- The backup record gives the source product and exact version.\n- The recovery request gives the target product and exact version.\n- The compatibility guide is approved and current.\n- Any extra conditions in the guide are also checked.\n4. How to decide\nSUPPORTED: the exact pair is allowed and its conditions are met. NOT SUPPORTED: the guide says the pair is not\nallowed. UNKNOWN: a version is missing, the pair is not listed, or the guide is not available or current.\nSample only. Use approved organizational guidance in real environments. Page 1"
+    },
+    {
+      "original_page": 2,
+      "text": "DEMO-DB-COMPAT-001 | REVISION 1 FICTIONAL SAMPLE - TRAINING ONLY\n5. Simple check procedure\n- Get the source version from the backup record.\n- Get the target version from the recovery request or target record.\n- Look up that exact pair in the approved guide.\n- Check any conditions listed for the pair.\n- Record the answer and the guide section that supports it.\n6. Example\nThe backup record says LABDB-ALPHA 1.0. The recovery request says LABDB-ALPHA 1.0. The sample table lists that\nexact pair as SUPPORTED. The tool should return both versions and the guide reference. The agent can explain the\nmatch, but this check alone does not prove that the files, logs, or key are ready.\n7. Useful evidence fields\nbackup_id; source_version; target_version; compatibility_status; guide_id; guide_revision; checked_at;\nevidence_reference.\nHow this helps the agent\nThis guide gives the rule. A tool gets the versions for the selected backup and target. The agent compares them and\ncites the guide and the live version evidence.\nSample only. Use approved organizational guidance in real environments. Page 2"
+    }
+  ]
+}
